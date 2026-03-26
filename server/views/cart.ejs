@@ -1,0 +1,97 @@
+<%- include('partials/header') %>
+
+<div class="cart-page">
+  <h1>Shopping Cart</h1>
+  
+  <div id="cart-content">
+    <!-- Rendered by JavaScript -->
+  </div>
+</div>
+
+<%- include('partials/footer') %>
+
+<script>
+  function renderCart() {
+    const container = document.getElementById('cart-content');
+    const items = Cart.getItems();
+
+    if (items.length === 0) {
+      container.innerHTML = `
+        <div class="empty-cart">
+          <div class="empty-icon">&#128722;</div>
+          <h2>Your Cart is Empty</h2>
+          <p>Discover our exquisite collection and find something special</p>
+          <a href="/products" class="btn btn-primary">Shop Now</a>
+        </div>
+      `;
+      return;
+    }
+
+    const total = Cart.getTotal();
+    const count = Cart.getCount();
+
+    let itemsHTML = items.map(item => `
+      <div class="cart-item">
+        <img src="${item.image}" alt="${item.name}">
+        <div class="cart-item-info">
+          <h3>${item.name}</h3>
+          <p class="item-price">$${item.price.toLocaleString('en-US', {minimumFractionDigits: 2})}</p>
+        </div>
+        <div class="cart-item-actions">
+          <div class="quantity-selector">
+            <button onclick="updateItemQty('${item._id}', ${(item.quantity || 1) - 1})">&#8722;</button>
+            <span>${item.quantity || 1}</span>
+            <button onclick="updateItemQty('${item._id}', ${(item.quantity || 1) + 1})">&#43;</button>
+          </div>
+          <button class="remove-btn" onclick="removeFromCart('${item._id}')" title="Remove">&#10005;</button>
+        </div>
+      </div>
+    `).join('');
+
+    container.innerHTML = `
+      <div class="cart-grid">
+        <div class="cart-items">${itemsHTML}</div>
+        <div class="cart-summary">
+          <h3>Order Summary</h3>
+          <div class="summary-row">
+            <span>Items (${count})</span>
+            <span>$${total.toLocaleString('en-US', {minimumFractionDigits: 2})}</span>
+          </div>
+          <div class="summary-row">
+            <span>Shipping</span>
+            <span style="color: var(--success);">Free</span>
+          </div>
+          <div class="summary-row total">
+            <span>Total</span>
+            <span>$${total.toLocaleString('en-US', {minimumFractionDigits: 2})}</span>
+          </div>
+          <a href="/checkout" class="btn btn-primary btn-full" style="margin-top: 1.5rem;">Proceed to Checkout</a>
+          <button class="btn btn-ghost btn-full" style="margin-top: 0.75rem;" onclick="clearCart()">Clear Cart</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function updateItemQty(id, newQty) {
+    if (newQty < 1) {
+      removeFromCart(id);
+      return;
+    }
+    Cart.updateQuantity(id, newQty);
+    renderCart();
+  }
+
+  function removeFromCart(id) {
+    Cart.removeItem(id);
+    renderCart();
+    showToast('Item removed from cart');
+  }
+
+  function clearCart() {
+    Cart.clear();
+    renderCart();
+    showToast('Cart cleared');
+  }
+
+  renderCart();
+</script>

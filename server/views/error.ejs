@@ -1,0 +1,12 @@
+<%- include('partials/header') %>
+
+<div class="page-404">
+  <div>
+    <h1 style="font-size: 3rem;">Oops!</h1>
+    <h2>Something Went Wrong</h2>
+    <p><%= typeof error !== 'undefined' ? error : 'An unexpected error occurred.' %></p>
+    <a href="/" class="btn btn-primary">Go Home</a>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

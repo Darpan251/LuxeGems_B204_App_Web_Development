@@ -1,0 +1,93 @@
+<%- include('partials/header') %>
+
+<div class="add-product-page">
+  <h1>Add New Product</h1>
+  <p class="page-subtitle">Add a new jewelry piece to the collection</p>
+
+  <div class="form-error" id="add-error"></div>
+
+  <form class="add-product-form" id="add-product-form" onsubmit="submitProduct(event)">
+    <div class="form-row">
+      <div class="form-group">
+        <label for="product-name">Product Name</label>
+        <input type="text" id="product-name" name="name" placeholder="e.g., Diamond Solitaire Ring" required>
+      </div>
+      <div class="form-group">
+        <label for="product-price">Price (USD)</label>
+        <input type="number" id="product-price" name="price" placeholder="e.g., 999.99" step="0.01" min="0" required>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="product-category">Category</label>
+      <select id="product-category" name="category" required>
+        <option value="">Select a category</option>
+        <option value="Rings">Rings</option>
+        <option value="Necklaces">Necklaces</option>
+        <option value="Earrings">Earrings</option>
+        <option value="Bracelets">Bracelets</option>
+        <option value="Pendants">Pendants</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="product-image">Image URL</label>
+      <input type="url" id="product-image" name="image" placeholder="https://images.unsplash.com/..." required oninput="previewImage(this)">
+      <div class="image-preview">
+        <img src="" alt="Preview">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="product-description">Description</label>
+      <textarea id="product-description" name="description" placeholder="Describe the jewelry piece in detail..." required></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-full" id="submit-btn">Add Product</button>
+  </form>
+</div>
+
+<%- include('partials/footer') %>
+
+<script>
+  async function submitProduct(e) {
+    e.preventDefault();
+    const errorDiv = document.getElementById('add-error');
+    const submitBtn = document.getElementById('submit-btn');
+
+    const data = {
+      name: document.getElementById('product-name').value,
+      price: parseFloat(document.getElementById('product-price').value),
+      category: document.getElementById('product-category').value,
+      image: document.getElementById('product-image').value,
+      description: document.getElementById('product-description').value
+    };
+
+    submitBtn.textContent = 'Adding...';
+    submitBtn.disabled = true;
+
+    try {
+      const res = await fetch('/api/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      const result = await res.json();
+
+      if (res.ok) {
+        showToast('Product added successfully!');
+        setTimeout(() => window.location.href = '/products/' + result._id, 1000);
+      } else {
+        errorDiv.textContent = result.message || 'Failed to add product';
+        errorDiv.classList.add('show');
+      }
+    } catch (err) {
+      errorDiv.textContent = 'Network error. Please try again.';
+      errorDiv.classList.add('show');
+    }
+
+    submitBtn.textContent = 'Add Product';
+    submitBtn.disabled = false;
+  }
+</script>

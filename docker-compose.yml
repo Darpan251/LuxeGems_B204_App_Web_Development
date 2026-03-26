@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  # MongoDB Database
+  mongodb:
+    image: mongo:7
+    container_name: luxegems-mongodb
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - luxegems-network
+
+  # Backend Server
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: luxegems-server
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - MONGODB_URI=mongodb://mongodb:27017/luxegems
+      - JWT_SECRET=luxegems_jwt_secret_key_2024
+      - PAYPAL_CLIENT_ID=AVbD76PJmFHWGUWVzdDvVn1PjPHiogdQcSHxaWEo8YWnVr1beu9xAKSzda_ypsShRIfeFxMRBeeio5e_
+      - PAYPAL_SECRET=EGGNPt0vSLIGImWPyDDsryFh_p4bpwm2qovqXGF0t7oBFwiz4uhntj1tlmY41S_uBt6e0WgXaMFRpqo9
+    depends_on:
+      - mongodb
+    networks:
+      - luxegems-network
+
+volumes:
+  mongodb_data:
+
+networks:
+  luxegems-network:
+    driver: bridge

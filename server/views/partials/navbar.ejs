@@ -1,0 +1,26 @@
+<nav class="navbar" id="navbar">
+  <a href="/" class="nav-brand">Luxe<span>Gems</span></a>
+
+  <form class="nav-search" onsubmit="handleSearch(event)">
+    <input type="text" placeholder="Search jewelry..." id="nav-search-input">
+    <button type="submit">&#128269;</button>
+  </form>
+
+  <div class="nav-links" id="nav-links">
+    <a href="/">Home</a>
+    <a href="/products">Collection</a>
+    <% if (currentUser) { %>
+      <a href="/add-product">Add Product</a>
+      <a href="/orders">Orders</a>
+      <a href="/cart" class="nav-cart">
+        Cart <span class="cart-badge" style="display:none;">0</span>
+      </a>
+      <a href="/logout" class="btn btn-outline btn-sm">Logout</a>
+    <% } else { %>
+      <a href="/login" class="btn btn-outline btn-sm">Login</a>
+      <a href="/register" class="btn btn-primary btn-sm">Register</a>
+    <% } %>
+  </div>
+
+  <button class="nav-hamburger" onclick="toggleMobileMenu()">&#9776;</button>
+</nav>

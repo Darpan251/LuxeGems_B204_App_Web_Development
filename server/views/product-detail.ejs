@@ -1,0 +1,97 @@
+<%- include('partials/header') %>
+
+<div class="product-detail">
+  <div class="product-detail-grid">
+    <div class="detail-image">
+      <img src="<%= product.image %>" alt="<%= product.name %>">
+    </div>
+    <div class="detail-info">
+      <span class="detail-category"><%= product.category %></span>
+      <h1 class="detail-name"><%= product.name %></h1>
+      <p class="detail-price">$<%= product.price.toLocaleString('en-US', {minimumFractionDigits: 2}) %></p>
+      <p class="detail-desc"><%= product.description %></p>
+
+      <div class="quantity-selector" id="qty-selector">
+        <button type="button" onclick="changeQty(-1)">&#8722;</button>
+        <span id="qty-display">1</span>
+        <button type="button" onclick="changeQty(1)">&#43;</button>
+      </div>
+
+      <br>
+
+      <div class="detail-actions">
+        <button class="btn btn-primary" onclick="addProductToCart()">Add to Cart</button>
+        <button class="btn btn-outline" onclick="buyNow()">Buy Now</button>
+      </div>
+
+      <div style="display: flex; gap: 2rem; margin-top: 1rem;">
+        <div>
+          <p style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">Category</p>
+          <p style="font-weight: 600;"><%= product.category %></p>
+        </div>
+        <div>
+          <p style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">Availability</p>
+          <p style="font-weight: 600; color: var(--success);">In Stock</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Related Products -->
+  <% if (relatedProducts.length > 0) { %>
+    <div style="margin-top: 5rem;">
+      <div class="section-header">
+        <span class="overline">You May Also Like</span>
+        <h2>Related Products</h2>
+      </div>
+      <div class="product-grid">
+        <% relatedProducts.forEach((rp, index) => { %>
+          <div class="product-card" style="animation-delay: <%= index * 0.05 %>s">
+            <a href="/products/<%= rp._id %>">
+              <div class="card-image">
+                <img src="<%= rp.image %>" alt="<%= rp.name %>">
+                <span class="card-category"><%= rp.category %></span>
+              </div>
+            </a>
+            <div class="card-body">
+              <h3 class="card-name"><%= rp.name %></h3>
+              <p class="card-price">$<%= rp.price.toLocaleString('en-US', {minimumFractionDigits: 2}) %></p>
+              <div class="card-actions">
+                <a href="/products/<%= rp._id %>" class="btn btn-outline btn-sm">View Details</a>
+                <button class="btn btn-primary btn-sm" onclick="addToCart('<%= rp._id %>', '<%= rp.name %>', <%= rp.price %>, '<%= rp.image %>')">Add to Cart</button>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>
+
+<script>
+  let quantity = 1;
+
+  function changeQty(delta) {
+    quantity = Math.max(1, quantity + delta);
+    document.getElementById('qty-display').textContent = quantity;
+  }
+
+  function addProductToCart() {
+    const product = {
+      _id: '<%= product._id %>',
+      name: '<%= product.name %>',
+      price: <%= product.price %>,
+      image: '<%= product.image %>'
+    };
+    for (let i = 0; i < quantity; i++) {
+      Cart.addItem(product);
+    }
+  }
+
+  function buyNow() {
+    addProductToCart();
+    window.location.href = '/cart';
+  }
+</script>

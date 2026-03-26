@@ -1,0 +1,15 @@
+<%- include('partials/header') %>
+
+<div class="payment-result">
+  <div class="result-card">
+    <span class="result-icon failed">&#10007;</span>
+    <h1>Payment Failed</h1>
+    <p>Unfortunately, your payment could not be processed. Please try again or use a different payment method. Your cart items have been saved.</p>
+    <div class="result-actions">
+      <a href="/checkout" class="btn btn-primary">Try Again</a>
+      <a href="/cart" class="btn btn-outline">Back to Cart</a>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,119 @@
+<%- include('partials/header') %>
+
+<!-- Hero Section -->
+<section class="hero">
+  <div class="hero-content">
+    <span class="hero-badge">Handcrafted Excellence</span>
+    <h1>Discover Timeless <span class="highlight">Elegance</span></h1>
+    <p>Explore our curated collection of exquisite jewelry, where every piece tells a story of craftsmanship, beauty, and enduring luxury.</p>
+    <div class="hero-buttons">
+      <a href="/products" class="btn btn-primary">Explore Collection</a>
+      <a href="/products?category=Rings" class="btn btn-outline">Shop Rings</a>
+    </div>
+  </div>
+</section>
+
+<!-- Categories Section -->
+<section class="section">
+  <div class="section-header">
+    <span class="overline">Categories</span>
+    <h2>Shop by Category</h2>
+    <p>Find the perfect piece from our carefully curated categories</p>
+  </div>
+  <div class="categories-grid">
+    <a href="/products?category=Rings" class="category-card">
+      <img src="https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=500" alt="Rings">
+      <div class="overlay">
+        <h3>Rings</h3>
+        <p>Engagement, Wedding & Fashion</p>
+      </div>
+    </a>
+    <a href="/products?category=Necklaces" class="category-card">
+      <img src="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=500" alt="Necklaces">
+      <div class="overlay">
+        <h3>Necklaces</h3>
+        <p>Chains, Pendants & Chokers</p>
+      </div>
+    </a>
+    <a href="/products?category=Earrings" class="category-card">
+      <img src="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=500" alt="Earrings">
+      <div class="overlay">
+        <h3>Earrings</h3>
+        <p>Studs, Hoops & Drops</p>
+      </div>
+    </a>
+    <a href="/products?category=Bracelets" class="category-card">
+      <img src="https://images.unsplash.com/photo-1573408301185-9146fe634ad0?w=500" alt="Bracelets">
+      <div class="overlay">
+        <h3>Bracelets</h3>
+        <p>Tennis, Charm & Bangle</p>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- Featured Products -->
+<section class="section" style="background: var(--bg-surface); max-width: 100%; padding-left: 0; padding-right: 0;">
+  <div style="max-width: 1300px; margin: 0 auto; padding: 0 2rem;">
+    <div class="section-header">
+      <span class="overline">Featured</span>
+      <h2>New Arrivals</h2>
+      <p>Discover our latest additions to the collection</p>
+    </div>
+    <div class="product-grid">
+      <% products.forEach((product, index) => { %>
+        <div class="product-card" style="animation-delay: <%= index * 0.05 %>s">
+          <a href="/products/<%= product._id %>">
+            <div class="card-image">
+              <img src="<%= product.image %>" alt="<%= product.name %>">
+              <span class="card-category"><%= product.category %></span>
+            </div>
+          </a>
+          <div class="card-body">
+            <h3 class="card-name"><%= product.name %></h3>
+            <p class="card-price">$<%= product.price.toLocaleString('en-US', {minimumFractionDigits: 2}) %></p>
+            <div class="card-actions">
+              <a href="/products/<%= product._id %>" class="btn btn-outline btn-sm">View Details</a>
+              <button class="btn btn-primary btn-sm" onclick="addToCart('<%= product._id %>', '<%= product.name %>', <%= product.price %>, '<%= product.image %>')">Add to Cart</button>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+    <div style="text-align: center; margin-top: 3rem;">
+      <a href="/products" class="btn btn-outline">View All Products</a>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="section">
+  <div class="section-header">
+    <span class="overline">Why Choose Us</span>
+    <h2>The LuxeGems Promise</h2>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">&#128142;</div>
+      <h3>Certified Gems</h3>
+      <p>Every gemstone comes with authentication certificates from internationally recognized labs</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">&#9981;</div>
+      <h3>Handcrafted</h3>
+      <p>Each piece is meticulously handcrafted by our master jewelers with decades of experience</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">&#128230;</div>
+      <h3>Free Shipping</h3>
+      <p>Complimentary insured shipping on all orders, delivered in our signature luxury packaging</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">&#128274;</div>
+      <h3>Secure Payment</h3>
+      <p>Shop with confidence through our encrypted payment gateway powered by PayPal</p>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

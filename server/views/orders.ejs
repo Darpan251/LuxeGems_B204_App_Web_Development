@@ -1,0 +1,38 @@
+<%- include('partials/header') %>
+
+<div class="orders-page">
+  <h1>Order History</h1>
+
+  <% if (orders.length > 0) { %>
+    <% orders.forEach((order, index) => { %>
+      <div class="order-card" style="animation-delay: <%= index * 0.05 %>s">
+        <div class="order-header">
+          <span class="order-id">Order #<%= order._id.toString().slice(-8).toUpperCase() %></span>
+          <span class="order-date"><%= new Date(order.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) %></span>
+          <span class="order-status <%= order.status.toLowerCase() %>"><%= order.status %></span>
+        </div>
+        <div class="order-products">
+          <% order.products.forEach(product => { %>
+            <div class="order-product">
+              <img src="<%= product.image %>" alt="<%= product.name %>">
+              <div>
+                <div class="op-name"><%= product.name %></div>
+                <div class="op-qty">Qty: <%= product.quantity || 1 %></div>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+        <div class="order-total">$<%= order.totalPrice.toLocaleString('en-US', {minimumFractionDigits: 2}) %></div>
+      </div>
+    <% }) %>
+  <% } else { %>
+    <div class="empty-cart">
+      <div class="empty-icon">&#128203;</div>
+      <h2>No Orders Yet</h2>
+      <p>Start shopping to see your order history here</p>
+      <a href="/products" class="btn btn-primary">Shop Now</a>
+    </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

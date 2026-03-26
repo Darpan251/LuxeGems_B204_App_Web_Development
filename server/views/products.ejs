@@ -1,0 +1,58 @@
+<%- include('partials/header') %>
+
+<section class="section" style="padding-top: 120px;">
+  <div class="section-header">
+    <span class="overline">Our Collection</span>
+    <h2>Exquisite Jewelry</h2>
+    <p>Browse our complete collection of handcrafted luxury pieces</p>
+  </div>
+
+  <!-- Search bar -->
+  <form class="search-bar-large" action="/products" method="GET">
+    <input type="text" name="search" placeholder="Search by name or category..." value="<%= search %>">
+    <button type="submit">Search</button>
+  </form>
+
+  <!-- Filter buttons -->
+  <div class="filter-bar">
+    <a href="/products" class="filter-btn <%= !category ? 'active' : '' %>">All</a>
+    <a href="/products?category=Rings" class="filter-btn <%= category === 'Rings' ? 'active' : '' %>">Rings</a>
+    <a href="/products?category=Necklaces" class="filter-btn <%= category === 'Necklaces' ? 'active' : '' %>">Necklaces</a>
+    <a href="/products?category=Earrings" class="filter-btn <%= category === 'Earrings' ? 'active' : '' %>">Earrings</a>
+    <a href="/products?category=Bracelets" class="filter-btn <%= category === 'Bracelets' ? 'active' : '' %>">Bracelets</a>
+    <a href="/products?category=Pendants" class="filter-btn <%= category === 'Pendants' ? 'active' : '' %>">Pendants</a>
+  </div>
+
+  <!-- Product grid -->
+  <% if (products.length > 0) { %>
+    <div class="product-grid">
+      <% products.forEach((product, index) => { %>
+        <div class="product-card" style="animation-delay: <%= index * 0.05 %>s">
+          <a href="/products/<%= product._id %>">
+            <div class="card-image">
+              <img src="<%= product.image %>" alt="<%= product.name %>">
+              <span class="card-category"><%= product.category %></span>
+            </div>
+          </a>
+          <div class="card-body">
+            <h3 class="card-name"><%= product.name %></h3>
+            <p class="card-price">$<%= product.price.toLocaleString('en-US', {minimumFractionDigits: 2}) %></p>
+            <div class="card-actions">
+              <a href="/products/<%= product._id %>" class="btn btn-outline btn-sm">View Details</a>
+              <button class="btn btn-primary btn-sm" onclick="addToCart('<%= product._id %>', '<%= product.name %>', <%= product.price %>, '<%= product.image %>')">Add to Cart</button>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <div class="empty-cart">
+      <div class="empty-icon">&#128142;</div>
+      <h2>No Products Found</h2>
+      <p>Try adjusting your search or filter criteria</p>
+      <a href="/products" class="btn btn-primary">View All Products</a>
+    </div>
+  <% } %>
+</section>
+
+<%- include('partials/footer') %>

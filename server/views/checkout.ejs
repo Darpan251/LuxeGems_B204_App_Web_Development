@@ -1,0 +1,135 @@
+<%- include('partials/header') %>
+
+<div class="checkout-page">
+  <h1>Checkout</h1>
+
+  <div id="checkout-content">
+    <!-- Rendered by JavaScript -->
+  </div>
+
+  <div class="checkout-summary" id="checkout-summary" style="display:none;">
+    <h3 style="font-family: var(--font-display); margin-bottom: 1.5rem;">Order Summary</h3>
+    <div class="checkout-items" id="checkout-items"></div>
+    <div class="summary-row total" id="checkout-total"></div>
+
+    <div style="margin-top: 2rem;">
+      <h3 style="font-family: var(--font-display); font-size: 1.1rem; margin-bottom: 1rem;">Pay with PayPal</h3>
+      <div id="paypal-button-container"></div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>
+
+<script src="https://www.paypal.com/sdk/js?client-id=<%= paypalClientId %>&currency=USD"></script>
+<script>
+  function renderCheckout() {
+    const items = Cart.getItems();
+    const summary = document.getElementById('checkout-summary');
+    const content = document.getElementById('checkout-content');
+
+    if (items.length === 0) {
+      summary.style.display = 'none';
+      content.innerHTML = `
+        <div class="empty-cart">
+          <div class="empty-icon">&#128722;</div>
+          <h2>Nothing to Checkout</h2>
+          <p>Add some items to your cart first</p>
+          <a href="/products" class="btn btn-primary">Shop Now</a>
+        </div>
+      `;
+      return;
+    }
+
+    content.innerHTML = '';
+    summary.style.display = 'block';
+
+    const total = Cart.getTotal();
+    const itemsContainer = document.getElementById('checkout-items');
+    const totalContainer = document.getElementById('checkout-total');
+
+    itemsContainer.innerHTML = items.map(item => `
+      <div class="checkout-item">
+        <div class="item-name">
+          <img src="${item.image}" alt="${item.name}">
+          <div>
+            <strong>${item.name}</strong>
+            <div style="color: var(--text-muted); font-size: 0.82rem;">Qty: ${item.quantity || 1}</div>
+          </div>
+        </div>
+        <strong>$${(item.price * (item.quantity || 1)).toLocaleString('en-US', {minimumFractionDigits: 2})}</strong>
+      </div>
+    `).join('');
+
+    totalContainer.innerHTML = `
+      <span>Total</span>
+      <span>$${total.toLocaleString('en-US', {minimumFractionDigits: 2})}</span>
+    `;
+
+    // Render PayPal buttons
+    if (window.paypal) {
+      paypal.Buttons({
+        style: {
+          layout: 'vertical',
+          color: 'gold',
+          shape: 'pill',
+          label: 'pay'
+        },
+        createOrder: function(data, actions) {
+          return actions.order.create({
+            purchase_units: [{
+              description: 'LuxeGems Jewelry Purchase',
+              amount: {
+                value: total.toFixed(2)
+              }
+            }]
+          });
+        },
+        onApprove: async function(data, actions) {
+          const order = await actions.order.capture();
+
+          // Save order to database
+          try {
+            const cartItems = Cart.getItems();
+            const orderData = {
+              products: cartItems.map(item => ({
+                productId: item._id,
+                name: item.name,
+                price: item.price,
+                quantity: item.quantity || 1,
+                image: item.image
+              })),
+              totalPrice: total,
+              paypalOrderId: order.id,
+              paypalPayerId: order.payer.payer_id
+            };
+
+            const res = await fetch('/api/orders', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(orderData)
+            });
+
+            if (res.ok) {
+              Cart.clear();
+              window.location.href = '/payment-success?orderId=' + order.id;
+            } else {
+              window.location.href = '/payment-failed';
+            }
+          } catch (err) {
+            window.location.href = '/payment-failed';
+          }
+        },
+        onError: function(err) {
+          console.error('PayPal error:', err);
+          window.location.href = '/payment-failed';
+        },
+        onCancel: function() {
+          showToast('Payment cancelled', 'error');
+        }
+      }).render('#paypal-button-container');
+    }
+  }
+
+  renderCheckout();
+</script>
